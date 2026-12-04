@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Universe For You</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 110%,#44246d 0%,#130e2b 42%,#050611 100%);color:#fff;font-family:Georgia,serif;overflow-x:hidden}
+.stars,.stars:before,.stars:after{position:fixed;inset:0;content:"";pointer-events:none;background-image:radial-gradient(1px 1px at 20px 30px,#fff 99%,transparent),radial-gradient(1px 1px at 90px 120px,#c9b8ff 99%,transparent),radial-gradient(2px 2px at 180px 70px,#fff 99%,transparent),radial-gradient(1px 1px at 250px 190px,#fff 99%,transparent);background-size:300px 240px;opacity:.7;animation:twinkle 5s infinite alternate}
+.stars:before{transform:translate(70px,40px);opacity:.4}.stars:after{transform:translate(140px,100px);opacity:.3}
+@keyframes twinkle{to{opacity:.25;filter:blur(1px)}}
+.wrap{position:relative;z-index:1;max-width:650px;margin:auto;padding:34px 20px 60px;text-align:center}
+h1{font-weight:normal;font-size:clamp(2rem,8vw,3.5rem);margin:15px 0 8px;text-shadow:0 0 22px #c8a5ff}
+.sub{color:#d6c9ee;line-height:1.6;margin:0 auto 25px}
+.panel{background:#ffffff10;border:1px solid #ffffff30;border-radius:22px;padding:20px;margin:18px 0;backdrop-filter:blur(10px);box-shadow:0 10px 40px #0005}
+label{display:block;color:#e6d9ff;margin:12px 0 7px;text-align:left}
+input,textarea{width:100%;border:1px solid #ffffff40;background:#100d25;color:white;border-radius:12px;padding:12px;font:16px Arial}
+textarea{min-height:110px;resize:vertical}
+button{border:0;border-radius:999px;padding:13px 22px;margin:9px 5px;background:linear-gradient(110deg,#d7b8ff,#f6c6e7);color:#24143b;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 5px 20px #c9a0ff35}
+button.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff45}
+#preview{width:min(230px,70%);aspect-ratio:1;object-fit:cover;border-radius:50%;display:none;margin:18px auto;border:3px solid #d9c1ff;box-shadow:0 0 35px #b68cff}
+.orbit{width:230px;height:230px;border-radius:50%;margin:24px auto;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#f4d5ff 0 3%,#9b65db 8%,#3d2878 28%,#15102e 60%,transparent 70%);box-shadow:0 0 55px #a36bff88;animation:float 5s ease-in-out infinite}
+.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #e8d6ff88;border-radius:50%;width:290px;height:90px;transform:rotate(-25deg)}
+.orbit:after{transform:rotate(55deg);width:270px;height:105px}
+@keyframes float{50%{transform:translateY(-9px) rotate(4deg)}}
+#galaxyPhoto{width:100px;height:100px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 0 25px #fff;display:none;z-index:1}
+#galaxyEmoji{font-size:55px;z-index:1;text-shadow:0 0 20px #fff}
+#letter{display:none;text-align:left;line-height:1.9;color:#f7eefe;white-space:pre-wrap}
+.envelope{font-size:66px;cursor:pointer;filter:drop-shadow(0 0 18px #d5aaff);animation:pulse 2s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.heart{position:fixed;bottom:-30px;z-index:0;animation:rise 8s linear infinite;opacity:.65}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+.small{font:12px Arial;color:#c7badc}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+<h1>Our Little Universe ✦</h1>
+<p class="sub">A tiny galaxy, a little letter, and a whole lot of feelings.</p>
+<div class="panel">
+<label for="from">Your name</label><input id="from" placeholder="Your name">
+<label for="to">Their name</label><input id="to" placeholder="Their name">
+<label for="photo">Choose a photo (optional)</label><input id="photo" type="file" accept="image/*">
+<img id="preview" alt="Your selected photo">
+<label for="message">Your love letter</label>
+<textarea id="message">Hey ❤️
+
+I may not always find the perfect words, but you make my ordinary days feel special. I’m grateful for every laugh, every little conversation, and every memory we make.
+
+I hope this little universe reminds you how much you mean to me. No grand promises — just honest feelings, care, and lots of little moments together.
+
+You are special to me. ❤️</textarea>
+<button onclick="makeGalaxy()">Create our galaxy ✨</button>
+</div>
+<div class="orbit" id="orbit"><span id="galaxyEmoji">✦</span><img id="galaxyPhoto" alt="Photo in galaxy"></div>
+<p id="galaxyCaption" class="sub">Your story, written in the stars.</p>
+<button class="secondary" onclick="showEnvelope()">Open your letter 💌</button>
+<div id="envelope" class="panel" style="display:none">
+<div class="envelope" onclick="openLetter()">💌</div>
+<p>Tap the envelope to open</p>
+</div>
+<div id="letter" class="panel"></div>
+<p class="small">Made with care, just for you ✦</p>
+</div>
+<script>
+let photoURL="";
+document.getElementById('photo').addEventListener('change',e=>{
+ const f=e.target.files&&e.target.files[0]; if(!f)return;
+ if(!f.type.startsWith('image/')){alert('Please choose an image.');return;}
+ photoURL=URL.createObjectURL(f);
+ const p=document.getElementById('preview');p.src=photoURL;p.style.display='block';
+});
+function makeGalaxy(){
+ const name=document.getElementById('to').value.trim();
+ document.getElementById('galaxyCaption').textContent=name?`A whole universe for ${name} ✨`:'Your story, written in the stars.';
+ const img=document.getElementById('galaxyPhoto'),emoji=document.getElementById('galaxyEmoji');
+ if(photoURL){img.src=photoURL;img.style.display='block';emoji.style.display='none';}
+ else{img.style.display='none';emoji.style.display='block';}
+ for(let i=0;i<12;i++){const h=document.createElement('div');h.className='heart';h.textContent=['♡','✦','♥'][i%3];h.style.left=Math.random()*100+'vw';h.style.animationDelay=(Math.random()*5)+'s';h.style.fontSize=(14+Math.random()*18)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),9000);}
+}
+function showEnvelope(){document.getElementById('envelope').style.display='block';}
+function openLetter(){
+ const from=document.getElementById('from').value.trim()||'Yours';
+ const to=document.getElementById('to').value.trim();
+ const msg=document.getElementById('message').value;
+ const letter=document.getElementById('letter');
+ letter.textContent=(to?`For ${to} ❤️\n\n`:'')+msg+`\n\n— ${from} ♡`;
+ letter.style.display='block';
+ document.getElementById('envelope').style.display='none';
+ letter.scrollIntoView({behavior:'smooth',block:'center'});
+}
+</script>
+</body></html>
